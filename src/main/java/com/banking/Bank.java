@@ -47,4 +47,25 @@ public class Bank {
         return new ArrayList<>(accounts);
     }
 
+    public Bank(){}
+
+    public Bank(List<Account> existingAccounts) {
+        this.accounts.addAll(existingAccounts);
+
+        for (Account account : existingAccounts) {
+            String accountNumber = account.getAccountNumber();
+
+            if (accountNumber.startsWith("ACC")) {
+                try {
+                    int number = Integer.parseInt(accountNumber.substring(3));
+
+                    nextAccountNumber = Math.max(nextAccountNumber, number + 1);
+                }
+                catch (NumberFormatException ignored) {
+
+                }
+            }
+        }
+    }
+
 }
