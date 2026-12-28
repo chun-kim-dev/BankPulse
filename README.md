@@ -256,7 +256,7 @@ The following scenarios were manually tested:
 - The application uses `double` for monetary calculations to satisfy the assignment requirements. Production financial applications should use `BigDecimal`.
 - This is a beginner-level learning application and is not intended for real banking transactions.
 
-**Author:** [Chun Kim]
+**Author:** Chun Kim
 
 **Project:** Enterprise Banking & Transaction Management System
 
