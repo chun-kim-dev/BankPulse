@@ -1,26 +1,43 @@
-# Bank Account Management Console
+# Enterprise Banking & Transaction Management System
 
-A simple Java console application that allows users to create bank accounts, deposit money, withdraw money, and view account information.
-
-This project was developed as an internship assignment to practice Java fundamentals, Object-Oriented Programming (OOP), Java Collections, and basic control flow.
+A Java console application for managing bank accounts, recording deposits and withdrawals, viewing transaction history, and saving account data to a local text file.
+This project was developed as an internship assignment to practice Java fundamentals, Object-Oriented Programming (OOP), Java Collections, enums, and basic file handling.
 
 ## Features
 
-- **Open Account:** Create new bank accounts with automatically generated account numbers.
-- **Deposit:** Deposit money into an existing account.
-- **Withdraw:** Withdraw money with balance validation.
-- **Find Account:** Search for an account using its account number.
-- **List Accounts:** Display all registered accounts and their current balances.
-- **Input Validation:** Reject invalid amounts, blank account names, and invalid menu selections.
-- **Insufficient Balance Protection:** Prevent withdrawals that exceed the available balance.
+### 1. Account Management
+- Create multiple bank accounts.
+- Automatically generate unique account numbers.
+- Find accounts using account numbers.
+- List all registered accounts and their current balances.
+- Validate account holder names.
+
+### 2. Transaction Management
+- Deposit money into an account.
+- Withdraw money from an account.
+- Validate transaction amounts.
+- Prevent withdrawals exceeding the available balance.
+- Record successful deposits and withdrawals.
+- Display transaction statements in chronological order.
+- Record transaction timestamps using `LocalDateTime`.
+
+### 3. File Storage
+- Save account information and balances to `accounts.txt`.
+- Save transaction history and timestamps.
+- Load accounts and transaction history when the application starts.
+- Preserve account information between application executions.
+- Handle missing and corrupted data files without crashing.
 
 ## Technologies
 
 - Java 25
-- Maven
-- Java Collections Framework (`List`, `ArrayList`)
-- Java Scanner
-- Git
+- Apache Maven
+- Java Collections Framework (`List`, `ArrayList`, `HashMap`)
+- Java Enum
+- `LocalDateTime`
+- `BufferedReader`
+- `BufferedWriter`
+- Git and GitHub
 
 ## Project Structure
 
@@ -34,59 +51,94 @@ account-management/
 │   │           └── banking/
 │   │               ├── Account.java
 │   │               ├── Bank.java
-│   │               └── Main.java
+│   │               ├── Main.java
+│   │               ├── Transaction.java
+│   │               ├── TransactionType.java
+│   │               └── FileStorage.java
 │   │
 │   └── test/
 │
 ├── .gitignore
 ├── pom.xml
-└── README.md
+├── README.md
+└── accounts.txt (generated at runtime)
 ```
 
 ## Application Design
 
-The application contains three main classes:
-
 ### 1. Account
 
-Responsible for managing individual account information and balance operations.
+Represents an individual bank account.
 
 **Properties:**
 - `accountNumber`
 - `holderName`
 - `balance`
+- `transactions`
 
-**Methods:**
-- `deposit(double amount)`
-- `withdraw(double amount)`
-- `getAccountNumber()`
-- `getHolderName()`
-- `getBalance()`
+**Responsibilities:**
+- Maintain account information and balance.
+- Deposit and withdraw money.
+- Maintain its own transaction history.
+- Print account statements.
 
-The Account class validates deposit and withdrawal requests before modifying the balance.
+Each Account contains a `List<Transaction>` to maintain its transaction history. This demonstrates composition between classes.
 
 ### 2. Bank
 
 Responsible for managing multiple bank accounts.
 
-**Methods:**
-- `openAccount(String holderName)`
-- `findAccount(String accountNumber)`
-- `listAccounts()`
+**Responsibilities:**
+- Open new accounts.
+- Generate account numbers.
+- Find existing accounts.
+- List registered accounts.
+- Restore account-number sequencing after loading saved accounts.
 
-The Bank class uses an `ArrayList<Account>` to store accounts in memory and generates unique account numbers.
+Uses `ArrayList<Account>` to manage accounts in memory.
 
-### 3. Main
+### 3. Transaction
 
-Responsible for the console user interface.
+Represents an individual financial transaction.
 
-It uses `Scanner` to receive user input, a `while` loop to maintain the application menu, and a `switch` statement to process user selections.
+**Properties:**
+- `type`
+- `amount`
+- `timestamp`
+
+Each transaction records its type, amount, and creation timestamp.
+
+### 4. TransactionType
+
+An enum defining the supported transaction categories:
+
+- `DEPOSIT`
+- `WITHDRAWAL`
+
+### 5. FileStorage
+
+Responsible for persistent data storage.
+
+**Responsibilities:**
+- Save accounts and transactions using `BufferedWriter`.
+- Load accounts and transactions using `BufferedReader`.
+- Restore original transaction timestamps.
+- Handle invalid file records through exception handling.
+
+### 6. Main
+
+Provides the console user interface and connects the application components.
+
+Uses:
+- `Scanner` for user input.
+- `while` loop for the application menu.
+- `switch` statement for menu operations.
+
+It loads saved data on startup and saves current data when the user exits.
 
 ## Getting Started
 
 ### Prerequisites
-
-Make sure you have installed:
 
 - JDK 25
 - Apache Maven
@@ -95,7 +147,7 @@ Make sure you have installed:
 ### Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/account-management.git
+git clone https://github.com/chun-kim-dev/BankPulse.git
 ```
 
 Navigate to the project directory:
@@ -104,10 +156,10 @@ Navigate to the project directory:
 cd account-management
 ```
 
-### Compile the Application
+### Compile and Package
 
 ```bash
-mvn clean compile
+mvn clean package
 ```
 
 ### Run the Application
@@ -116,7 +168,7 @@ mvn clean compile
 java -cp target/classes com.banking.Main
 ```
 
-Alternatively, open the project in IntelliJ IDEA and run the `Main.java` class.
+Alternatively, open the project in IntelliJ IDEA and run `Main.java`.
 
 ## Application Menu
 
@@ -130,88 +182,82 @@ When the application starts, the following menu is displayed:
 2. Deposit
 3. Withdraw
 4. List Accounts
-5. Exit
+5. Account Statement
+6. Exit
 ================================
-Choose an option:
+Choose an option to perform operation:
 ```
 
-### Example Usage
+## Data Persistence
 
-Open a new account:
+The application stores account information and transaction history in a plain text file named `accounts.txt`.
+
+Example:
 
 ```text
-Choose an option: 1
-
---- OPEN NEW ACCOUNT ---
-Enter account holder name: John Smith
-
-Account created successfully!
-Account Number: ACC0001
-Holder Name: John Smith
-Initial Balance: $0.00
+ACC0001,John,900.0
+TXN,ACC0001,DEPOSIT,1000.0,2026-12-27T09:00:00
+TXN,ACC0001,WITHDRAWAL,100.0,2026-12-27T09:30:00
 ```
 
-Deposit money:
+The file contains:
 
-```text
-Choose an option: 2
+- Account number
+- Account holder name
+- Current account balance
+- Transaction type
+- Transaction amount
+- Transaction timestamp
 
---- DEPOSIT MONEY ---
-Enter account number: ACC0001
-Enter amount: 1000
+**Application lifecycle:**
 
-Deposit successful!
-New Balance: $1000.00
-```
+1. On startup, the application loads saved accounts and transaction history.
+2. During execution, account changes are maintained in memory.
+3. When the user selects Exit, the application saves all current accounts and transactions to `accounts.txt`.
 
-Withdraw money:
+Missing or corrupted data files are handled without crashing the application. The bank starts with zero accounts when loading fails.
 
-```text
-Choose an option: 3
+## Testing
 
---- WITHDRAW MONEY ---
-Enter account number: ACC0001
-Enter amount: 300
+The following scenarios were manually tested:
 
-Withdrawal successful!
-Remaining Balance: $700.00
-```
+- [x] Create multiple bank accounts.
+- [x] Generate unique account numbers.
+- [x] Deposit valid amounts.
+- [x] Withdraw valid amounts.
+- [x] Reject zero and negative transaction amounts.
+- [x] Reject withdrawals exceeding the available balance.
+- [x] Display all registered accounts.
+- [x] Record successful transactions.
+- [x] Display transaction history in chronological order.
+- [x] Display statements for accounts without transactions.
+- [x] Persist account information after restarting.
+- [x] Persist transaction history and timestamps.
+- [x] Restore account-number sequencing after restarting.
+- [x] Handle missing data files.
+- [x] Handle corrupted data files.
+- [x] Continue running after invalid menu selections.
 
-Insufficient balance:
+## Design Considerations
 
-```text
-Choose an option: 3
-
---- WITHDRAW MONEY ---
-Enter account number: ACC0001
-Enter amount: 800
-
-Withdrawal rejected. Insufficient balance.
-```
-
-## Testing Checklist
-
-- [ ] Open multiple bank accounts.
-- [ ] Verify account numbers are generated correctly.
-- [ ] Deposit a valid amount.
-- [ ] Withdraw a valid amount.
-- [ ] Attempt to withdraw more than the available balance.
-- [ ] Reject zero and negative deposit amounts.
-- [ ] Reject zero and negative withdrawal amounts.
-- [ ] Search for an invalid account number.
-- [ ] Enter an invalid menu option.
-- [ ] Verify that the application continues running until Exit is selected.
+- **Encapsulation:** Account properties are private, and balance changes are controlled through account methods.
+- **Composition:** Each Account owns its transaction history.
+- **Enums:** TransactionType restricts transaction categories.
+- **Collections:** ArrayList manages multiple accounts and transactions.
+- **File I/O:** BufferedReader and BufferedWriter provide plain text file storage.
+- **Exception Handling:** File access and invalid data errors are handled using try/catch.
 
 ## Limitations
 
-- Account information is stored in memory using ArrayList.
-- All account information is lost when the application terminates.
-- The application uses `double` for monetary calculations to satisfy the assignment requirements. Production financial applications should use `BigDecimal` for monetary precision.
-- This project is a beginner-level console application and is not intended for real banking transactions.
+- Account information is stored in a local text file rather than a database.
+- Data is persisted when the user exits the application.
+- Changes made during execution may be lost if the application terminates unexpectedly before saving.
+- The simple comma-separated format does not support commas in account holder names.
+- The application uses `double` for monetary calculations to satisfy the assignment requirements. Production financial applications should use `BigDecimal`.
+- This is a beginner-level learning application and is not intended for real banking transactions.
 
+**Author:** Chun Kim
 
-**Author:** [Chun Kim]
-
-**Project:** Bank Account Management Console
+**Project:** Enterprise Banking & Transaction Management System
 
 **Purpose:** Java programming internship assignment

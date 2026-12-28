@@ -1,14 +1,20 @@
 package com.banking;
 
+import java.io.IOException;
+import java.util.List;
 import java.util.Scanner;
 
 public class Main {
 
     private final Scanner scanner = new Scanner(System.in);
-    private final Bank bank = new Bank();
+    private Bank bank;
+    private final FileStorage fileStorage = new FileStorage();
+    private static final String DATA_FILE = "accounts.txt";
+
 
     public static void main(String[] args) {
         new Main().run();
+
     }
 
     private void displayMenu() {
@@ -19,12 +25,17 @@ public class Main {
         System.out.println("2) Deposit");
         System.out.println("3) Withdraw");
         System.out.println("4) List Accounts");
-        System.out.println("5) Exit");
+        System.out.println("5. Account Statement");
+        System.out.println("6. Exit");
         System.out.println("================================");
 
     }
 
     private void run() {
+
+        // Load accounts before displaying the menu.
+        loadAccounts();
+
         boolean running = true;
 
         while (running) {
@@ -38,7 +49,8 @@ public class Main {
                 case "2" -> deposit();
                 case "3" -> withdraw();
                 case "4" -> listAccounts();
-                case "5" -> {
+                case "5" -> printStatement();
+                case "6" -> {
                     System.out.println("Thank you for using Bank Console!");
                     running = false;
                 }
@@ -47,6 +59,9 @@ public class Main {
 
             System.out.println();
         }
+
+        // Save accounts after the user exits.
+        saveAccounts();
 
         scanner.close();
     }
@@ -162,5 +177,41 @@ public class Main {
             return null;
         }
     }
+
+    private void loadAccounts() {
+        try {
+            List<Account> accounts = fileStorage.loadAccounts(DATA_FILE);
+            bank = new Bank(accounts);
+            System.out.println("Successfully loaded " + accounts.size() + " account(s).");
+
+        } catch (IOException ex) {
+            bank = new Bank();
+            System.out.println("Unable to load account data. Starting with an empty bank.");
+            System.out.println("Reason: " + ex.getMessage());
+        }
+    }
+
+    private void saveAccounts() {
+        try {
+            fileStorage.saveAccounts(bank.listAccounts(), DATA_FILE);
+            System.out.println("Account data saved successfully.");
+
+        } catch (IOException ex) {
+            System.out.println("Warning: Unable to save account data.");
+            System.out.println("Reason: " + ex.getMessage());
+        }
+    }
+
+    private void printStatement() {
+
+        System.out.println("\n--- ACCOUNT STATEMENT ---");
+        Account account = findAccountFromInput();
+
+        if (account == null) {
+            return;
+        }
+        account.printStatement();
+    }
+
 }
 
