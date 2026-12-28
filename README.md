@@ -185,7 +185,7 @@ When the application starts, the following menu is displayed:
 5. Account Statement
 6. Exit
 ================================
-Choose an option:
+Choose an option to perform operation:
 ```
 
 ## Data Persistence
