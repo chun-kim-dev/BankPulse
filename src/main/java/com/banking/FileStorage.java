@@ -1,5 +1,8 @@
 package com.banking;
 
+import com.banking.account.entity.Account;
+import com.banking.transaction.Transactions;
+
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
@@ -22,16 +25,16 @@ public class FileStorage {
                 writer.newLine();
 
                 //write transaction history
-                for (Transaction transaction : account.getTransactions()) {
-                    writer.write(
-                            "TXN,"
-                                    + account.getAccountNumber() + ","
-                                    + transaction.getType() + ","
-                                    + transaction.getAmount() + ","
-                                    + transaction.getTimestamp()
-                    );
-                    writer.newLine();
-                }
+//                for (Transactions transaction : account.getTransactions()) {
+//                    writer.write(
+//                            "TXN,"
+//                                    + account.getAccountNumber() + ","
+//                                    + transaction.getType() + ","
+//                                    + transaction.getAmount() + ","
+//                                    + transaction.getTimestamp()
+//                    );
+//                    writer.newLine();
+//                }
             }
         }
     }
@@ -74,12 +77,12 @@ public class FileStorage {
                             throw new IOException("Invalid transaction amount.");
                         }
 
-                        Transaction transaction = new Transaction(
+                        Transactions transaction = new Transactions(
                                 type,
                                 amount,
                                 timestamp
                         );
-                        account.restoreTransaction(transaction);
+                        //account.restoreTransaction(transaction);
 
                     }
                     else {

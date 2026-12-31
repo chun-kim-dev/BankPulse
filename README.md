@@ -1,140 +1,164 @@
 # Enterprise Banking & Transaction Management System
 
-A Java console application for managing bank accounts, recording deposits and withdrawals, viewing transaction history, and saving account data to a local text file.
-This project was developed as an internship assignment to practice Java fundamentals, Object-Oriented Programming (OOP), Java Collections, enums, and basic file handling.
+BankPulse is a Java Spring Boot REST API for managing bank accounts and financial transactions. It supports account creation, deposits, withdrawals, and transaction history using Spring Data JPA and an H2 in-memory database.
+This project was developed as an internship learning project to practice Java backend development, REST APIs, Spring Boot, JPA, and relational database management.
 
 ## Features
 
-### 1. Account Management
-- Create multiple bank accounts.
-- Automatically generate unique account numbers.
-- Find accounts using account numbers.
-- List all registered accounts and their current balances.
-- Validate account holder names.
-
-### 2. Transaction Management
+- Create bank accounts.
+- Retrieve all bank accounts.
+- Retrieve an account by ID.
 - Deposit money into an account.
 - Withdraw money from an account.
-- Validate transaction amounts.
-- Prevent withdrawals exceeding the available balance.
-- Record successful deposits and withdrawals.
-- Display transaction statements in chronological order.
-- Record transaction timestamps using `LocalDateTime`.
-
-### 3. File Storage
-- Save account information and balances to `accounts.txt`.
-- Save transaction history and timestamps.
-- Load accounts and transaction history when the application starts.
-- Preserve account information between application executions.
-- Handle missing and corrupted data files without crashing.
+- Validate transaction amounts and available balances.
+- Automatically record successful transactions.
+- Retrieve account transaction history.
+- Standardized API responses.
+- Centralized exception handling.
 
 ## Technologies
 
 - Java 25
-- Apache Maven
-- Java Collections Framework (`List`, `ArrayList`, `HashMap`)
-- Java Enum
-- `LocalDateTime`
-- `BufferedReader`
-- `BufferedWriter`
-- Git and GitHub
+- Spring Boot
+- Spring Web
+- Spring Data JPA
+- Hibernate
+- H2 Database
+- Maven
+- Lombok
+- Postman
 
-## Project Structure
+## Application Architecture
 
-```text
-account-management/
-│
-├── src/
-│   ├── main/
-│   │   └── java/
-│   │       └── com/
-│   │           └── banking/
-│   │               ├── Account.java
-│   │               ├── Bank.java
-│   │               ├── Main.java
-│   │               ├── Transaction.java
-│   │               ├── TransactionType.java
-│   │               └── FileStorage.java
-│   │
-│   └── test/
-│
-├── .gitignore
-├── pom.xml
-├── README.md
-└── accounts.txt (generated at runtime)
+The application follows a layered architecture:
+
+1. **Controller:** Handles HTTP requests and responses.
+2. **Service:** Defines business operations.
+3. **Service Implementation:** Implements business logic.
+4. **Repository:** Handles database operations using JpaRepository.
+5. **Mapper:** Converts entities into response DTOs.
+6. **Entity:** Represents database tables and relationships.
+7. **Common:** Contains shared API response and exception handling components.
+
+## REST API Endpoints
+
+| Method | Endpoint                      | Description |
+|---|-------------------------------|---|
+| POST | `/v1/accounts`                | Create an account |
+| GET | `/v1/accounts`                   | Retrieve all accounts |
+| GET | `/v1/accounts/{id}`              | Retrieve an account |
+| GET | `/v1/accounts/{id}/transactions` | Retrieve transaction history |
+| POST | `/v1/accounts/{id}/deposit`      | Deposit money |
+| POST | `/v1/accounts/{id}/withdraw`     | Withdraw money |
+
+## Example API Requests
+
+### Create Account
+
+`POST /v1/accounts`
+
+Request:
+
+```json
+{
+    "holderName": "Chun Kim"
+}
 ```
 
-## Application Design
+### Deposit Money
 
-### 1. Account
+`POST /v1/accounts/1/deposit`
 
-Represents an individual bank account.
+Request:
 
-**Properties:**
-- `accountNumber`
-- `holderName`
-- `balance`
-- `transactions`
+```json
+{
+    "amount": 500.00
+}
+```
 
-**Responsibilities:**
-- Maintain account information and balance.
-- Deposit and withdraw money.
-- Maintain its own transaction history.
-- Print account statements.
+### Withdraw Money
 
-Each Account contains a `List<Transaction>` to maintain its transaction history. This demonstrates composition between classes.
+`POST /v1/accounts/1/withdraw`
 
-### 2. Bank
+Request:
 
-Responsible for managing multiple bank accounts.
+```json
+{
+    "amount": 150.00
+}
+```
 
-**Responsibilities:**
-- Open new accounts.
-- Generate account numbers.
-- Find existing accounts.
-- List registered accounts.
-- Restore account-number sequencing after loading saved accounts.
+### Get Transaction History
 
-Uses `ArrayList<Account>` to manage accounts in memory.
+`GET /v1/accounts/1/transactions`
 
-### 3. Transaction
+## Standard API Response
 
-Represents an individual financial transaction.
+All successful and failed API responses use a consistent response structure.
 
-**Properties:**
-- `type`
-- `amount`
-- `timestamp`
+Example:
 
-Each transaction records its type, amount, and creation timestamp.
+```json
+{
+    "success": true,
+    "status": 200,
+    "message": "Deposit successful.",
+    "data": {
+        "id": 1,
+        "accountNumber": "ACC0001",
+        "holderName": "Chun Kim",
+        "balance": 350.00
+    },
+    "timestamp": "2026-12-31T21:30:00"
+}
+```
 
-### 4. TransactionType
+## Error Handling
 
-An enum defining the supported transaction categories:
+The application handles common API errors:
 
-- `DEPOSIT`
-- `WITHDRAWAL`
+| HTTP Status | Description |
+|---|---|
+| 400 Bad Request | Invalid transaction amount or insufficient balance |
+| 404 Not Found | Requested account does not exist |
 
-### 5. FileStorage
+Error responses follow the same standard API response structure.
 
-Responsible for persistent data storage.
+## H2 Database
 
-**Responsibilities:**
-- Save accounts and transactions using `BufferedWriter`.
-- Load accounts and transactions using `BufferedReader`.
-- Restore original transaction timestamps.
-- Handle invalid file records through exception handling.
+The application uses an H2 in-memory relational database.
 
-### 6. Main
+Database configuration:
 
-Provides the console user interface and connects the application components.
+```yaml
+spring:
+  datasource:
+    url: jdbc:h2:mem:bankpulse
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
 
-Uses:
-- `Scanner` for user input.
-- `while` loop for the application menu.
-- `switch` statement for menu operations.
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
 
-It loads saved data on startup and saves current data when the user exits.
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+```
+
+H2 Console:
+
+`http://localhost:8080/h2-console`
+
+JDBC URL:
+
+`jdbc:h2:mem:bankpulse`
+
+Because this is an in-memory database, its data is cleared when the application stops.
 
 ## Getting Started
 
@@ -144,120 +168,53 @@ It loads saved data on startup and saves current data when the user exits.
 - Apache Maven
 - IntelliJ IDEA (optional)
 
-### Clone the Repository
+### Clone Repository
 
 ```bash
 git clone https://github.com/chun-kim-dev/BankPulse.git
-```
-
-Navigate to the project directory:
-
-```bash
 cd account-management
 ```
 
-### Compile and Package
+### Run Application
 
 ```bash
-mvn clean package
+mvn spring-boot:run
 ```
 
-### Run the Application
+The application starts at:
 
-```bash
-java -cp target/classes com.banking.Main
-```
-
-Alternatively, open the project in IntelliJ IDEA and run `Main.java`.
-
-## Application Menu
-
-When the application starts, the following menu is displayed:
-
-```text
-================================
-     BANK ACCOUNT MANAGEMENT
-================================
-1. Open Account
-2. Deposit
-3. Withdraw
-4. List Accounts
-5. Account Statement
-6. Exit
-================================
-Choose an option to perform operation:
-```
-
-## Data Persistence
-
-The application stores account information and transaction history in a plain text file named `accounts.txt`.
-
-Example:
-
-```text
-ACC0001,John,900.0
-TXN,ACC0001,DEPOSIT,1000.0,2026-12-27T09:00:00
-TXN,ACC0001,WITHDRAWAL,100.0,2026-12-27T09:30:00
-```
-
-The file contains:
-
-- Account number
-- Account holder name
-- Current account balance
-- Transaction type
-- Transaction amount
-- Transaction timestamp
-
-**Application lifecycle:**
-
-1. On startup, the application loads saved accounts and transaction history.
-2. During execution, account changes are maintained in memory.
-3. When the user selects Exit, the application saves all current accounts and transactions to `accounts.txt`.
-
-Missing or corrupted data files are handled without crashing the application. The bank starts with zero accounts when loading fails.
+`http://localhost:8080`
 
 ## Testing
 
-The following scenarios were manually tested:
+The REST API endpoints were manually tested using Postman.
 
-- [x] Create multiple bank accounts.
-- [x] Generate unique account numbers.
+Test scenarios included:
+
+- [x] Create account successfully.
+- [x] Reject empty account holder name.
+- [x] Retrieve all accounts.
+- [x] Retrieve account by ID.
 - [x] Deposit valid amounts.
 - [x] Withdraw valid amounts.
-- [x] Reject zero and negative transaction amounts.
-- [x] Reject withdrawals exceeding the available balance.
-- [x] Display all registered accounts.
-- [x] Record successful transactions.
-- [x] Display transaction history in chronological order.
-- [x] Display statements for accounts without transactions.
-- [x] Persist account information after restarting.
-- [x] Persist transaction history and timestamps.
-- [x] Restore account-number sequencing after restarting.
-- [x] Handle missing data files.
-- [x] Handle corrupted data files.
-- [x] Continue running after invalid menu selections.
-
-## Design Considerations
-
-- **Encapsulation:** Account properties are private, and balance changes are controlled through account methods.
-- **Composition:** Each Account owns its transaction history.
-- **Enums:** TransactionType restricts transaction categories.
-- **Collections:** ArrayList manages multiple accounts and transactions.
-- **File I/O:** BufferedReader and BufferedWriter provide plain text file storage.
-- **Exception Handling:** File access and invalid data errors are handled using try/catch.
+- [x] Reject negative and zero transaction amounts.
+- [x] Reject withdrawals exceeding available balance.
+- [x] Retrieve transaction history.
+- [x] Verify transaction records in H2.
+- [x] Return HTTP 404 for nonexistent accounts.
+- [x] Return HTTP 400 for invalid requests.
+- [x] Verify account balance and transaction updates.
 
 ## Limitations
 
-- Account information is stored in a local text file rather than a database.
-- Data is persisted when the user exits the application.
-- Changes made during execution may be lost if the application terminates unexpectedly before saving.
-- The simple comma-separated format does not support commas in account holder names.
-- The application uses `double` for monetary calculations to satisfy the assignment requirements. Production financial applications should use `BigDecimal`.
-- This is a beginner-level learning application and is not intended for real banking transactions.
+- Uses an H2 in-memory database; data does not survive application restarts.
+- Uses `double` for monetary amounts to follow the internship exercise requirements. Production financial systems should use `BigDecimal`.
+- This is a learning application and is not intended for real banking transactions.
 
-**Author:** Chun Kim
+---
 
-**Project:** Enterprise Banking & Transaction Management System
+**Project:** BankPulse Banking REST API
 
-**Purpose:** Java programming internship assignment
+**Purpose:** Java Spring Boot internship project
+
+**Author:** [Your Name]

@@ -1,5 +1,7 @@
 package com.banking;
 
+import com.banking.account.entity.Account;
+
 import java.io.IOException;
 import java.util.List;
 import java.util.Scanner;
@@ -210,7 +212,7 @@ public class Main {
         if (account == null) {
             return;
         }
-        account.printStatement();
+        //account.printStatement();
     }
 
 }
