@@ -217,4 +217,4 @@ Test scenarios included:
 
 **Purpose:** Java Spring Boot internship project
 
-**Author:** [Your Name]
+**Author:** Chun Kim
